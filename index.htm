@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌐 Social Network Finder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Neon Glow */
+    .neon-text {
+      text-shadow: 0 0 5px #60a5fa, 0 0 10px #60a5fa, 0 0 20px #2563eb;
+    }
+    .neon-box {
+      box-shadow: 0 0 10px #60a5fa, 0 0 20px #3b82f6, 0 0 40px #1e40af;
+    }
+    /* Button Glow Animation */
+    .btn-glow {
+      transition: all 0.3s ease;
+    }
+    .btn-glow:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 10px #fff, 0 0 20px currentColor;
+    }
+    /* Smooth fade-in for explanation */
+    .fade-in {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-r from-gray-900 via-gray-800 to-black min-h-screen flex items-center justify-center p-6 text-white">
+
+  <div class="w-full max-w-6xl bg-gray-900/70 p-6 rounded-2xl neon-box shadow-lg grid grid-cols-1 md:grid-cols-2 gap-6">
+    
+    <!-- LEFT SIDE: Main App -->
+    <div>
+      <h1 class="text-3xl font-bold text-center mb-6 text-blue-400 neon-text">🌐 Social Network Finder</h1>
+      
+      <!-- Add Person -->
+      <div class="mb-4 flex gap-2">
+        <input id="personInput" type="text" placeholder="Enter person name" 
+              class="border border-blue-500 bg-gray-800/70 text-white rounded-lg px-3 py-2 flex-grow focus:ring-2 focus:ring-blue-400 outline-none">
+        <button onclick="addPerson()" 
+                class="bg-blue-500 text-white px-4 py-2 rounded-lg btn-glow">
+          Add
+        </button>
+      </div>
+
+      <!-- Add Connection -->
+      <div class="mb-4 flex gap-2">
+        <input id="person1" type="text" placeholder="Person 1" class="border border-green-500 bg-gray-800/70 text-white rounded-lg px-3 py-2 flex-grow focus:ring-2 focus:ring-green-400 outline-none">
+        <input id="person2" type="text" placeholder="Person 2" class="border border-green-500 bg-gray-800/70 text-white rounded-lg px-3 py-2 flex-grow focus:ring-2 focus:ring-green-400 outline-none">
+        <button onclick="addConnection()" 
+                class="bg-green-500 text-white px-4 py-2 rounded-lg btn-glow">
+          Link
+        </button>
+      </div>
+
+      <!-- BFS Shortest Path -->
+      <div class="mb-4 flex gap-2">
+        <input id="startBFS" type="text" placeholder="Start" class="border border-blue-400 bg-gray-800/70 text-white rounded-lg px-3 py-2 flex-grow focus:ring-2 focus:ring-blue-500 outline-none">
+        <input id="endBFS" type="text" placeholder="Target" class="border border-blue-400 bg-gray-800/70 text-white rounded-lg px-3 py-2 flex-grow focus:ring-2 focus:ring-blue-500 outline-none">
+        <button onclick="findBFS()" 
+                class="bg-indigo-500 text-white px-4 py-2 rounded-lg btn-glow">
+          BFS
+        </button>
+      </div>
+
+      <!-- DFS -->
+      <div class="mb-4 flex gap-2">
+        <input id="startDFS" type="text" placeholder="Start DFS" class="border border-purple-400 bg-gray-800/70 text-white rounded-lg px-3 py-2 flex-grow focus:ring-2 focus:ring-purple-500 outline-none">
+        <button onclick="findDFS()" 
+                class="bg-purple-500 text-white px-4 py-2 rounded-lg btn-glow">
+          DFS
+        </button>
+      </div>
+
+      <!-- Output -->
+      <div id="output" class="bg-gray-800/80 p-4 rounded-lg border border-gray-600 mt-4 h-44 overflow-auto text-sm">
+        <p class="text-gray-400">⚡ Results will appear here...</p>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: Explanation Box -->
+    <div>
+      <h2 class="text-2xl font-bold text-center mb-4 text-pink-400 neon-text">📝 Explanation</h2>
+      <div id="explanation" class="bg-gray-800/80 p-4 rounded-lg border border-gray-600 h-[480px] overflow-auto text-sm leading-relaxed">
+        <p class="text-gray-400">💡 Step-by-step process of BFS & DFS will show here like comments.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    class SocialNetwork {
+      constructor() {
+        this.graph = {};
+      }
+
+      addPerson(name) {
+        if (!this.graph[name]) {
+          this.graph[name] = [];
+        }
+      }
+
+      addConnection(person1, person2) {
+        if (!this.graph[person1]) this.addPerson(person1);
+        if (!this.graph[person2]) this.addPerson(person2);
+        this.graph[person1].push(person2);
+        this.graph[person2].push(person1);
+      }
+
+      bfsShortestPath(start, target) {
+        let queue = [[start]];
+        let visited = new Set();
+        let steps = [];
+
+        while (queue.length > 0) {
+          let path = queue.shift();
+          let node = path[path.length - 1];
+          steps.push(`👀 Visiting: ${node}`);
+
+          if (node === target) {
+            steps.push(`✅ Found target: ${target}`);
+            return { path, steps };
+          }
+
+          if (!visited.has(node)) {
+            visited.add(node);
+            for (let neighbor of this.graph[node]) {
+              steps.push(`➡️ Adding neighbor: ${neighbor}`);
+              let newPath = [...path, neighbor];
+              queue.push(newPath);
+            }
+          }
+        }
+        steps.push("⚠️ No path found!");
+        return { path: null, steps };
+      }
+
+      dfs(start) {
+        let visited = new Set();
+        let result = [];
+        let steps = [];
+
+        const dfsHelper = (node) => {
+          if (!node || visited.has(node)) return;
+          steps.push(`👀 Visiting: ${node}`);
+          visited.add(node);
+          result.push(node);
+          for (let neighbor of this.graph[node]) {
+            steps.push(`➡️ Going deeper to: ${neighbor}`);
+            dfsHelper(neighbor);
+          }
+        };
+
+        dfsHelper(start);
+        return { result, steps };
+      }
+    }
+
+    const network = new SocialNetwork();
+
+    function addPerson() {
+      const name = document.getElementById("personInput").value.trim();
+      if (name) {
+        network.addPerson(name);
+        showOutput(`✅ Added person: ${name}`);
+        showExplanation(`✨ Person "${name}" added to the graph.`);
+        document.getElementById("personInput").value = "";
+      }
+    }
+
+    function addConnection() {
+      const p1 = document.getElementById("person1").value.trim();
+      const p2 = document.getElementById("person2").value.trim();
+      if (p1 && p2) {
+        network.addConnection(p1, p2);
+        showOutput(`🔗 Connection: ${p1} ↔ ${p2}`);
+        showExplanation(`🔗 Linked "${p1}" with "${p2}".`);
+        document.getElementById("person1").value = "";
+        document.getElementById("person2").value = "";
+      }
+    }
+
+    function findBFS() {
+      const start = document.getElementById("startBFS").value.trim();
+      const end = document.getElementById("endBFS").value.trim();
+      const { path, steps } = network.bfsShortestPath(start, end);
+      if (path) {
+        showOutput(`📍 Shortest path: ${path.join(" → ")}`);
+      } else {
+        showOutput(`⚠️ No path found between ${start} and ${end}`);
+      }
+      showExplanation(steps.map(s => `<p class="fade-in">${s}</p>`).join(""));
+    }
+
+    function findDFS() {
+      const start = document.getElementById("startDFS").value.trim();
+      const { result, steps } = network.dfs(start);
+      if (result.length > 0) {
+        showOutput(`🌳 DFS order: ${result.join(" → ")}`);
+      } else {
+        showOutput(`⚠️ No connections found for ${start}`);
+      }
+      showExplanation(steps.map(s => `<p class="fade-in">${s}</p>`).join(""));
+    }
+
+    function showOutput(message) {
+      const outputDiv = document.getElementById("output");
+      outputDiv.innerHTML += `<p class="fade-in">${message}</p>`;
+      outputDiv.scrollTop = outputDiv.scrollHeight;
+    }
+
+    function showExplanation(message) {
+      const explanationDiv = document.getElementById("explanation");
+      explanationDiv.innerHTML = message;
+      explanationDiv.scrollTop = explanationDiv.scrollHeight;
+    }
+  </script>
+</body>
+</html>
